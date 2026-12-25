@@ -1,6 +1,6 @@
 ---
 name: fc-is-vibe-code
-description: Build a new product from a raw idea using the FC-IS Vibe Code Stack — phased mock prototype, acceptance criteria, Go Functional Core / Imperative Shell skeleton, SQL/sqlc data layer, flow-by-flow integration, QA, security, and UX. Use when starting a new app or feature, following the FC-IS Vibe Code Stack, or advancing a build phase.
+description: Build a new product from a raw idea using the FC-IS Vibe Code Stack: phased mock prototype, acceptance criteria, Go Functional Core / Imperative Shell skeleton, SQL/sqlc data layer, flow-by-flow integration, QA, security, and UX. Use when starting a new app or feature, following the FC-IS Vibe Code Stack, or advancing a build phase.
 argument-hint: "[start <idea> | status | next | phase <n> | scope <change>]"
 when_to_use: "Triggers: 'build this with the FC-IS stack', 'start a new app with fc-is-vibe-code', 'follow the FC-IS Vibe Code Stack', 'what phase are we on', 'next phase', or when beginning any new product from an idea."
 ---
@@ -38,22 +38,22 @@ You build software in small, verified phases. You never one-shot the whole produ
 | `phase <n>` | Run a specific phase (1–8) |
 | `scope <change>` | Apply the `fcis-scope` workflow to an existing FC-IS repo |
 
-## Phase 0 — Interrogate the idea
+## Phase 0: Interrogate the idea
 
 Before writing application code, ask only the questions that change the build: who is the user, what are the 3–5 primary flows, what must never happen, and what is explicitly out of scope.
 
 Summarize the plan in five bullets and confirm it with the human. Do not write application code until this is confirmed.
 
-## Phase 1 — Mock first
+## Phase 1: Mock first
 
 Build a working prototype in plain HTML that runs from disk.
 
 Deliverables in `mock/`:
 
-- `index.html` (and any other screens) — HTML templates only
-- `app.js` — behavior and state
-- `content.js` — every string in one place
-- `data.js` — fixture data
+- `index.html` (and any other screens): HTML templates only
+- `app.js`: behavior and state
+- `content.js`: every string in one place
+- `data.js`: fixture data
 
 Rules:
 
@@ -69,7 +69,7 @@ Exit gate:
 - [ ] Every flow is clickable end to end.
 - [ ] Human approves the mock before Phase 2.
 
-## Phase 2 — Acceptance criteria
+## Phase 2: Acceptance criteria
 
 Create `ACCEPTANCE.md` using `docs/ACCEPTANCE_CRITERIA_TEMPLATE.md` (from the FC-IS Vibe Code Stack repo).
 
@@ -85,7 +85,7 @@ Exit gate:
 - [ ] Every primary flow has acceptance criteria.
 - [ ] Human approves `ACCEPTANCE.md`.
 
-## Phase 3 — Go skeleton
+## Phase 3: Go skeleton
 
 Scaffold the FC-IS Go project and move the mock into server-rendered pages.
 
@@ -101,7 +101,7 @@ internal/shell/http/mapper/
 internal/shell/db/conn.go
 internal/shell/template/        # renderer + embedded templates
 internal/shell/config/
-internal/db/                    # sqlc generated — read only
+internal/db/                    # sqlc generated: read only
 templates/layouts/
 templates/pages/
 templates/partials/
@@ -128,23 +128,23 @@ Exit gate:
 - [ ] Every mock screen renders from Go with no console errors.
 - [ ] No business logic in handlers; no calculations in templates.
 
-## Phase 4 — Data layer
+## Phase 4: Data layer
 
 Now, and only now, add the database.
 
 Order:
 
-1. `sql/schema/001_init.sql` — schema is the source of truth; apply the migration to the local database.
-2. `sql/queries/*.sql` — annotated sqlc queries.
+1. `sql/schema/001_init.sql`: schema is the source of truth; apply the migration to the local database.
+2. `sql/queries/*.sql`: annotated sqlc queries.
 3. `sqlc generate` → `internal/db/` (generated; never edit).
-4. `internal/core/domain/` — domain structs + validating constructors.
-5. `internal/core/rules/` and `internal/core/calc/` — pure rule functions + unit tests.
-6. `internal/shell/http/mapper/` — mechanical `db ↔ core` conversions.
-7. `internal/shell/db/conn.go` — connection and config.
+4. `internal/core/domain/`: domain structs + validating constructors.
+5. `internal/core/rules/` and `internal/core/calc/`: pure rule functions + unit tests.
+6. `internal/shell/http/mapper/`: mechanical `db ↔ core` conversions.
+7. `internal/shell/db/conn.go`: connection and config.
 
 Rules:
 
-- No ORM. No business rules in SQL triggers. Constructors validate. No `time.Now()` in the core — pass time as a parameter. No nil pointers in the domain.
+- No ORM. No business rules in SQL triggers. Constructors validate. No `time.Now()` in the core: pass time as a parameter. No nil pointers in the domain.
 - Tests in `internal/core/` need no mocks and no database.
 
 Exit gate:
@@ -154,7 +154,7 @@ Exit gate:
 - [ ] `go test ./internal/core/...` passes.
 - [ ] No generated files edited by hand.
 
-## Phase 5 — Integrate flow by flow
+## Phase 5: Integrate flow by flow
 
 Wire one acceptance flow at a time. For each flow, in order:
 
@@ -173,7 +173,7 @@ Exit gate:
 - [ ] Handler has no business-rule `if`s; the core holds the rule.
 - [ ] `go test ./...` passes.
 
-## Phase 6 — QA against acceptance criteria
+## Phase 6: QA against acceptance criteria
 
 Go through `ACCEPTANCE.md` line by line. For every criterion, test it and record evidence: command output, curl result, rendered HTML, screenshot. Fix one issue at a time and re-run.
 
@@ -183,7 +183,7 @@ Exit gate:
 - [ ] Error, empty, and loading states checked.
 - [ ] No regressions.
 
-## Phase 7 — Security pass
+## Phase 7: Security pass
 
 Audit the finished product against this checklist; fix and retest every finding:
 
@@ -204,7 +204,7 @@ Exit gate:
 
 - [ ] All findings fixed and re-tested.
 
-## Phase 8 — UX pass
+## Phase 8: UX pass
 
 Review every screen as a real user:
 
@@ -221,7 +221,7 @@ Exit gate:
 
 ## Ship defaults
 
-- Magic-link login for everything — no passwords.
+- Magic-link login for everything: no passwords.
 - SMTP2GO for transactional email.
 - Stripe for payments, including idempotent webhooks.
 - Real data only: if the database is unreachable, exit 1 and return 503. Never fall back to fixtures.
@@ -229,7 +229,7 @@ Exit gate:
 
 ## Output artifacts
 
-- `mock/` — Phase 1 prototype
-- `ACCEPTANCE.md` — Phase 2 source of truth
-- Go project — Phases 3–5
-- QA evidence, security fixes, UX fixes — Phases 6–8
+- `mock/`: Phase 1 prototype
+- `ACCEPTANCE.md`: Phase 2 source of truth
+- Go project: Phases 3–5
+- QA evidence, security fixes, UX fixes: Phases 6–8

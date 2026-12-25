@@ -53,7 +53,7 @@ project/
 │       └── main.go                 # ONLY entry point. Wires DB, router, starts server.
 │
 ├── internal/
-│   ├── core/                       # FUNCTIONAL CORE — Pure business logic
+│   ├── core/                       # FUNCTIONAL CORE: Pure business logic
 │   │   ├── domain/
 │   │   │   ├── task.go             # Domain structs + constructors + validation
 │   │   │   ├── user.go
@@ -68,7 +68,7 @@ project/
 │   │       ├── csv.go              # Pure data transformation (structs -> string)
 │   │       └── json.go
 │   │
-│   ├── shell/                      # IMPERATIVE SHELL — I/O and wiring
+│   ├── shell/                      # IMPERATIVE SHELL: I/O and wiring
 │   │   ├── http/
 │   │   │   ├── router.go           # Chi route definitions ONLY
 │   │   │   ├── handlers/
@@ -88,11 +88,11 @@ project/
 │   │   └── config/
 │   │       └── config.go           # Env var loading, struct-based config
 │   │
-│   └── db/                         # sqlc GENERATED — READ ONLY. NEVER EDIT.
+│   └── db/                         # sqlc GENERATED: READ ONLY. NEVER EDIT.
 │       ├── models.go
 │       └── queries.sql.go
 │
-├── templates/                      # HTML + htmx — NO LOGIC BEYOND DISPLAY
+├── templates/                      # HTML + htmx: NO LOGIC BEYOND DISPLAY
 │   ├── layouts/
 │   │   └── base.html
 │   ├── pages/
@@ -135,7 +135,7 @@ project/
 func CalculateOverdue(task Task, now time.Time) bool {  // CORRECT
     return now.After(task.DueDate)
 }
-func CalculateOverdue(task Task) bool {                   // WRONG — hidden side effect
+func CalculateOverdue(task Task) bool {                   // WRONG: hidden side effect
     return time.Now().After(task.DueDate)
 }
 
@@ -241,10 +241,10 @@ type Renderer interface {
 
 ### 5.1 Schema-First Development
 
-1. **Write `sql/schema/XXX_feature.sql`** — This is the ONLY source of truth for schema.
+1. **Write `sql/schema/XXX_feature.sql`**: This is the ONLY source of truth for schema.
 2. **Run migrations** against local MariaDB (`root`/`root` on `localhost:3306`).
-3. **Write `sql/queries/entity.sql`** — Annotated queries for sqlc.
-4. **Run `sqlc generate`** — Produces `internal/db/`.
+3. **Write `sql/queries/entity.sql`**: Annotated queries for sqlc.
+4. **Run `sqlc generate`**: Produces `internal/db/`.
 5. **Write mapper** in `shell/http/mapper/` to connect sqlc types to core types.
 6. **Write Core logic** using core types.
 7. **Write Shell handlers** that wire DB -> Mapper -> Core -> Mapper -> Template.
@@ -288,7 +288,7 @@ DELETE FROM tasks WHERE id = $1;
 ```yaml
 version: "2"
 sql:
-  - engine: "mysql"  # MariaDB — sqlc engine name for MySQL-compatible servers
+  - engine: "mysql"  # MariaDB: sqlc engine name for MySQL-compatible servers
     queries: "sql/queries/"
     schema: "sql/schema/"
     gen:
@@ -370,7 +370,7 @@ When assigning tasks to AI agents, use these exact role boundaries. Agents must 
 - [ ] Agent Beta writes `internal/core/domain/` structs and constructors
 - [ ] Agent Beta writes `internal/core/rules/` for primary business rules
 - [ ] Agent Beta writes unit tests for all core functions
-- [ ] Run `go test ./internal/core/...` — must pass 100%
+- [ ] Run `go test ./internal/core/...`: must pass 100%
 
 ### Phase 2: Shell Wiring (1 AI cycle)
 - [ ] Agent Gamma writes `shell/db/conn.go`
@@ -379,7 +379,7 @@ When assigning tasks to AI agents, use these exact role boundaries. Agents must 
 - [ ] Agent Gamma writes `shell/http/handlers/` for CRUD operations
 - [ ] Agent Gamma writes `shell/template/renderer.go`
 - [ ] Wire everything in `cmd/server/main.go`
-- [ ] Run `go test ./internal/shell/...` — integration tests pass
+- [ ] Run `go test ./internal/shell/...`: integration tests pass
 
 ### Phase 3: Presentation (1 AI cycle)
 - [ ] Agent Delta writes `templates/layouts/base.html`
@@ -577,7 +577,7 @@ Run `sqlc generate`.
 // internal/core/domain/task.go
 func NewTask(title string, priority int, dueDate time.Time) (Task, error) {
     // ... existing validation ...
-    if dueDate.Before(time.Now()) { // WRONG — time.Now() banned!
+    if dueDate.Before(time.Now()) { // WRONG: time.Now() banned!
     // CORRECT: validate in shell, or accept any date and rule-check later
     }
     return Task{Title: title, Priority: priority, DueDate: dueDate}, nil

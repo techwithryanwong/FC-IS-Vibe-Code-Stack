@@ -2,7 +2,7 @@
 
 **Stop building software factories. Start engineering with AI.**
 
-*Ryan Wong — CTO, Manaknight Inc. · CEO, AIOTF Software*
+*Ryan Wong, CTO, Manaknight Inc. · CEO, AIOTF Software*
 
 *Version 1.0 · 2026*
 
@@ -83,9 +83,9 @@ The pattern has a name, and it is not mine. Gary Bernhardt named it **Functional
 
 The idea is simple: put every decision in the middle. Put everything that touches the outside world at the edge.
 
-- **Functional Core** — pure business logic, validation, calculations, rules. No I/O. No database. No HTTP. No clock. No randomness.
-- **Imperative Shell** — HTTP handlers, database queries, template rendering, config, logging. Thin adapters that gather input, call the core, execute the result, and render.
-- **Presentation** — HTML templates and display-only markup. No business logic.
+- **Functional Core**: pure business logic, validation, calculations, rules. No I/O. No database. No HTTP. No clock. No randomness.
+- **Imperative Shell**: HTTP handlers, database queries, template rendering, config, logging. Thin adapters that gather input, call the core, execute the result, and render.
+- **Presentation**: HTML templates and display-only markup. No business logic.
 
 Every line of code belongs to exactly one layer. Cross-contamination is forbidden.
 
@@ -125,10 +125,10 @@ Before a backend, before a database, before a framework, build the prototype in 
 
 Use Tailwind via CDN and vanilla JavaScript. Split the files so the mock is portable:
 
-- `app.js` — behavior and state
-- `content.js` — every string in one place
-- `data.js` — fixture data
-- HTML templates — structure only
+- `app.js`: behavior and state
+- `content.js`: every string in one place
+- `data.js`: fixture data
+- HTML templates: structure only
 
 This is not a throwaway. If you keep it as HTML, fine. If you migrate it to React or another SPA later, fine. You built the interface in the cheapest possible medium and can move it anywhere.
 

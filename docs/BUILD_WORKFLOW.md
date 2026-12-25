@@ -17,16 +17,16 @@ The reason is simple: AI is excellent at executing a bounded task and poor at ow
 - **Real data only.** If the database is unreachable, fail loudly. Fixtures are for tests, not production.
 - **The stack is fixed unless deliberately overridden:** Go (net/http + chi), Go `html/template`, htmx (CDN), Tailwind (CDN), vanilla JS when needed, MariaDB 10.6+ / MySQL, sqlc. No React by default, no ORM, no npm/build step.
 
-## Phase 1 — Mock first
+## Phase 1: Mock first
 
 **Goal:** get the product's interface and behavior fully right in the cheapest possible medium.
 
 **Deliverables in `mock/`:**
 
-- `index.html` (and any other screens) — HTML templates only
-- `app.js` — behavior and state
-- `content.js` — every string in one place
-- `data.js` — fixture data
+- `index.html` (and any other screens): HTML templates only
+- `app.js`: behavior and state
+- `content.js`: every string in one place
+- `data.js`: fixture data
 
 **Rules:**
 
@@ -42,7 +42,7 @@ The reason is simple: AI is excellent at executing a bounded task and poor at ow
 - [ ] Every flow is clickable end to end.
 - [ ] Human approves the mock before Phase 2.
 
-## Phase 2 — Acceptance criteria
+## Phase 2: Acceptance criteria
 
 **Goal:** define "done" in a form both a human and an AI can check.
 
@@ -60,9 +60,9 @@ The reason is simple: AI is excellent at executing a bounded task and poor at ow
 - [ ] Every primary flow has acceptance criteria.
 - [ ] Human approves `ACCEPTANCE.md`.
 
-## Phase 3 — Go skeleton
+## Phase 3: Go skeleton
 
-**Goal:** stand up the real FC-IS Go project and move every mock page into server-rendered templates — with no data wiring yet.
+**Goal:** stand up the real FC-IS Go project and move every mock page into server-rendered templates, with no data wiring yet.
 
 See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md).
 
@@ -82,25 +82,25 @@ See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md)
 - [ ] Every mock screen renders from Go with no console errors.
 - [ ] No business-rule `if` statements in handlers; no calculations in templates.
 
-## Phase 4 — Data layer
+## Phase 4: Data layer
 
 **Goal:** build the schema-first data layer and pure business core before wiring any flow.
 
 **Order:**
 
-1. `sql/schema/001_init.sql` — the schema is the source of truth. Apply the migration to the local database.
-2. `sql/queries/*.sql` — annotated sqlc queries.
+1. `sql/schema/001_init.sql`: the schema is the source of truth. Apply the migration to the local database.
+2. `sql/queries/*.sql`: annotated sqlc queries.
 3. `sqlc generate` → `internal/db/` (generated; read-only).
-4. `internal/core/domain/` — domain structs + validating constructors.
-5. `internal/core/rules/` and `internal/core/calc/` — pure rule functions + unit tests.
-6. `internal/shell/http/mapper/` — mechanical `db ↔ core` conversions.
-7. `internal/shell/db/conn.go` — connection and config.
+4. `internal/core/domain/`: domain structs + validating constructors.
+5. `internal/core/rules/` and `internal/core/calc/`: pure rule functions + unit tests.
+6. `internal/shell/http/mapper/`: mechanical `db ↔ core` conversions.
+7. `internal/shell/db/conn.go`: connection and config.
 
 **Rules:**
 
 - No ORM. No business rules in SQL triggers. Never edit `internal/db/` by hand.
 - Constructors validate. No nil pointers in the domain.
-- No `time.Now()` in the core — pass time as a parameter.
+- No `time.Now()` in the core: pass time as a parameter.
 - Core tests need no mocks and no database.
 
 **Exit gate:**
@@ -110,7 +110,7 @@ See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md)
 - [ ] `go test ./internal/core/...` passes.
 - [ ] No generated files edited by hand.
 
-## Phase 5 — Integrate flow by flow
+## Phase 5: Integrate flow by flow
 
 **Goal:** connect the interface and data one user flow at a time so the AI never has to make assumptions across the whole app.
 
@@ -135,7 +135,7 @@ See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md)
 - [ ] Handler has no business-rule `if`s; the rule lives in the core.
 - [ ] `go test ./...` passes.
 
-## Phase 6 — QA against acceptance criteria
+## Phase 6: QA against acceptance criteria
 
 **Goal:** prove the product matches what was promised.
 
@@ -147,7 +147,7 @@ Go through `ACCEPTANCE.md` line by line. For every criterion, test it and record
 - [ ] Error, empty, and loading states checked.
 - [ ] No regressions.
 
-## Phase 7 — Security pass
+## Phase 7: Security pass
 
 **Goal:** find and fix security issues before launch.
 
@@ -170,7 +170,7 @@ Audit against this checklist, fix every finding, and retest:
 
 - [ ] All findings fixed and re-tested.
 
-## Phase 8 — UX pass
+## Phase 8: UX pass
 
 **Goal:** turn a working product into one a real person wants to use.
 
@@ -189,7 +189,7 @@ Review every screen as a real user:
 
 ## Ship defaults
 
-- **Magic-link login** for everything — no passwords.
+- **Magic-link login** for everything: no passwords.
 - **SMTP2GO** for transactional email.
 - **Stripe** for payments, including idempotent webhooks.
 - **Real data only:** if the database is unreachable, exit 1 and return 503. Never fall back to fixture data.

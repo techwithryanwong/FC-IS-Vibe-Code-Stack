@@ -2,7 +2,7 @@
 
 **Stop building software factories. Start engineering with AI.**
 
-A manifesto, a methodology, and two agent skills for building software with AI: server-rendered HTML, Go, SQL as the source of truth, and Functional Core / Imperative Shell — so the model has one obvious place for every decision.
+A manifesto, a methodology, and two agent skills for building software with AI: server-rendered HTML, Go, SQL as the source of truth, and Functional Core / Imperative Shell, so the model has one obvious place for every decision.
 
 Read the manifesto → [MANIFESTO.md](MANIFESTO.md)
 
@@ -39,14 +39,14 @@ Read the manifesto → [MANIFESTO.md](MANIFESTO.md)
 
 ## The workflow at a glance
 
-1. **Mock first** — HTML + Tailwind CDN + vanilla JS, split into `app.js`, `content.js`, `data.js`, and HTML templates.
-2. **Acceptance criteria** — short, human-readable, testable; the QA source of truth.
-3. **Go skeleton** — port every mock page to server-rendered Go templates with no data wiring.
-4. **Data layer** — SQL schema first → migrate → sqlc → pure core rules + tests → mappers.
-5. **Integrate flow by flow** — one user flow at a time; never the whole product in one prompt.
-6. **QA** — verify every acceptance criterion ("verified, not read").
-7. **Security pass** — checklist audit and fixes.
-8. **UX pass** — real-user review and fixes. Ship.
+1. **Mock first**: HTML + Tailwind CDN + vanilla JS, split into `app.js`, `content.js`, `data.js`, and HTML templates.
+2. **Acceptance criteria**: short, human-readable, testable; the QA source of truth.
+3. **Go skeleton**: port every mock page to server-rendered Go templates with no data wiring.
+4. **Data layer**: SQL schema first → migrate → sqlc → pure core rules + tests → mappers.
+5. **Integrate flow by flow**: one user flow at a time; never the whole product in one prompt.
+6. **QA**: verify every acceptance criterion ("verified, not read").
+7. **Security pass**: checklist audit and fixes.
+8. **UX pass**: real-user review and fixes. Ship.
 
 Full details: [docs/BUILD_WORKFLOW.md](docs/BUILD_WORKFLOW.md).
 
@@ -89,12 +89,12 @@ Then invoke `/fc-is-vibe-code start <idea>` or `/fcis-scope <what to change>`.
 
 Functional Core, Imperative Shell was named by **Gary Bernhardt** in his 2012 talk *Boundaries*.
 
-- [Boundaries — Gary Bernhardt (2012)](https://www.destroyallsoftware.com/talks/boundaries)
-- [Functional Core, Imperative Shell — Destroy All Software screencast](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell)
-- [Simplify Your Code: Functional Core, Imperative Shell — Google Testing Blog](https://testing.googleblog.com/2025/10/simplify-your-code-functional-core.html)
+- [Boundaries (Gary Bernhardt, 2012)](https://www.destroyallsoftware.com/talks/boundaries)
+- [Functional Core, Imperative Shell (Destroy All Software screencast)](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell)
+- [Simplify Your Code: Functional Core, Imperative Shell (Google Testing Blog)](https://testing.googleblog.com/2025/10/simplify-your-code-functional-core.html)
 
 Written by **Ryan Wong**, CTO of Manaknight Inc. and CEO of AIOTF Software.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

@@ -1,4 +1,4 @@
-# Acceptance Criteria — <Product>
+# Acceptance Criteria: <Product>
 
 > Keep this short and human-readable (1–2 pages). This is the source of truth the AI will QA the product against in Phase 6. It is not a BRD.
 
@@ -8,7 +8,7 @@ One paragraph: what the product is, who it is for, and the single outcome it del
 
 ## Primary user flows
 
-### Flow 1 — <name>
+### Flow 1: <name>
 
 - **Given** <starting state>
 - **When** <user action>
@@ -16,7 +16,7 @@ One paragraph: what the product is, who it is for, and the single outcome it del
 - **Empty / loading / error states:** <what the user sees>
 - **Edge cases:** <limits, duplicates, permissions, invalid input>
 
-### Flow 2 — <name>
+### Flow 2: <name>
 
 - **Given** <starting state>
 - **When** <user action>
@@ -24,7 +24,7 @@ One paragraph: what the product is, who it is for, and the single outcome it del
 - **Empty / loading / error states:** <what the user sees>
 - **Edge cases:** <limits, duplicates, permissions, invalid input>
 
-### Flow 3 — <name>
+### Flow 3: <name>
 
 - **Given** <starting state>
 - **When** <user action>
