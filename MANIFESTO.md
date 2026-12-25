@@ -57,7 +57,7 @@ That stack is not the default one.
 
 ```
 Backend:      Go (net/http + chi)
-Frontend:     Go html/template + htmx (CDN) + Tailwind (CDN) + vanilla JS
+Frontend:     Go html/template + htmx (CDN, server-driven partials) + Tailwind (CDN) + vanilla JS
 Database:     MariaDB 10.6+ / MySQL + sqlc (SQL as source of truth)
 Architecture: Functional Core, Imperative Shell
 Delivery:     one binary on a cheap VPS
@@ -65,7 +65,9 @@ Delivery:     one binary on a cheap VPS
 
 **Go on the backend.** Compiled, fast, boring, easy to read, easy to reason about, one binary to ship. Go was designed for fast builds, and it shows: the edit-run loop stays short. Rust is excellent for systems and when you need maximum control, but for web products it taxes you with longer compile times and a slower feedback cycle you do not need. When AI writes the code, you capture the efficiency of Go without paying the human learning cost.
 
-**Server-rendered HTML.** The industry walked away from server rendering because PHP apps were messy. We invented SPAs, then Next.js "server components", then quietly reinvented server rendering. Server rendering was right the first time. Build the app with Go templates and HTML. Add htmx and vanilla JavaScript only where you actually need dynamic behavior. If your product truly requires a rich SPA, make React the deliberate exception, not the default.
+**Server-rendered HTML.** The industry walked away from server rendering because PHP apps were messy. We invented SPAs, then Next.js "server components", then quietly reinvented server rendering. Server rendering was right the first time. Build the app with Go templates and HTML.
+
+**Dynamic components? Use htmx.** Server-rendered does not mean static. When a screen needs a dynamic component, htmx is the tool: markup declares the behavior with attributes (`hx-get`, `hx-post`, `hx-target`, `hx-swap`, `hx-trigger`), the Go handler returns an HTML partial, and htmx swaps it into the page. State stays on the server. There is no client-side store, no JSON API contract, and no build step. Live search, inline edit, modals, tabs, polling, and validation can all be server-driven HTML fragments. Use vanilla JavaScript only for what HTML and htmx cannot express (clipboard, drag and drop, canvas, complex local-only UI). Links and forms still work without JavaScript. If the product genuinely needs a rich SPA, make React the deliberate exception, not the default.
 
 **Tailwind via CDN, no build step.** No npm, no bundler, no node_modules, no build pipeline. CSS and vanilla JS where the page needs them.
 
@@ -123,7 +125,7 @@ Build in this order:
 
 Before a backend, before a database, before a framework, build the prototype in HTML that runs.
 
-Use Tailwind via CDN and vanilla JavaScript. Split the files so the mock is portable:
+Use Tailwind via CDN and vanilla JavaScript. For dynamic pieces in the mock, prototype interactions with minimal vanilla JS; once the Go server exists, those dynamic components become htmx partials. Split the files so the mock is portable:
 
 - `app.js`: behavior and state
 - `content.js`: every string in one place
@@ -149,7 +151,7 @@ No acceptance criteria, no done.
 
 Create the FC-IS Go project. Move every mock page into Go server-rendered templates, one page at a time, with no data wiring yet.
 
-The goal is a running server that serves every screen from the real routing and template structure. Frontend seated, backend empty.
+The goal is a running server that serves every screen from the real routing and template structure. Frontend seated, backend empty. Wire dynamic components with htmx: the handler returns an HTML partial from `templates/partials/`, and the markup uses `hx-get`, `hx-post`, `hx-target`, `hx-swap`, and `hx-trigger`. Use vanilla JS only for interactions htmx cannot express.
 
 Do not add the database yet. Do not integrate flows yet.
 
@@ -165,7 +167,7 @@ Run the core tests. They are pure, fast, and need no mocks.
 
 Now connect the two sides, one user flow at a time.
 
-For each flow: the core rule, the query, the mapper, the thin handler, the template. Verify it works. Then start the next flow.
+For each flow: the core rule, the query, the mapper, the thin handler, the template (a full page or an HTML partial for htmx). Verify it works. Then start the next flow.
 
 Never send the whole product in one prompt. Flow by flow is how you keep the AI from making assumptions across files it cannot hold in its head.
 
@@ -211,7 +213,7 @@ The model is a brilliant pair of hands. It is not the owner of the product.
 ## The objections
 
 **"My product is too complex and dynamic for server-rendered HTML."**
-Usually it is not. Most "we need React" apps are forms, lists, modals, and tables. Server-rendered HTML plus a little vanilla JavaScript or htmx handles them with a fraction of the code. If you genuinely need a rich SPA, use one. Make it a case-by-case decision, not the starting assumption.
+Usually it is not. Most "we need React" apps are forms, lists, modals, and tables. Server-rendered HTML plus htmx handles them with a fraction of the code: the server returns an HTML partial and htmx swaps it into the page. Use vanilla JS only for what HTML and htmx cannot express. If you genuinely need a rich SPA, use one. Make it a case-by-case decision, not the starting assumption.
 
 **"Rust is safer and faster than Go."**
 Sometimes. Rust is the right tool when you need systems-level control. For a web product with an AI-assisted loop, compile time is a product feature. Go's fast feedback keeps the iteration tight, and Go's efficiency still puts you far ahead of the default stack.

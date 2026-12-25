@@ -32,16 +32,16 @@ Read the manifesto → [MANIFESTO.md](MANIFESTO.md)
 | Layer | Choice |
 |---|---|
 | Backend | Go (net/http + chi) |
-| Frontend | Go `html/template` + htmx (CDN) + Tailwind (CDN) + vanilla JS when needed |
+| Frontend | Go `html/template` + htmx (CDN, for dynamic components) + Tailwind (CDN) + vanilla JS when needed |
 | Database | MariaDB 10.6+ / MySQL + sqlc |
 | Architecture | Functional Core, Imperative Shell (three layers, cross-contamination forbidden) |
 | Delivery | One compiled binary on a cheap VPS |
 
 ## The workflow at a glance
 
-1. **Mock first**: HTML + Tailwind CDN + vanilla JS, split into `app.js`, `content.js`, `data.js`, and HTML templates.
+1. **Mock first**: HTML + Tailwind CDN + minimal vanilla JS for dynamic interactions, split into `app.js`, `content.js`, `data.js`, and HTML templates.
 2. **Acceptance criteria**: short, human-readable, testable; the QA source of truth.
-3. **Go skeleton**: port every mock page to server-rendered Go templates with no data wiring.
+3. **Go skeleton**: port every mock page to server-rendered Go templates (htmx partials for dynamic components) with no data wiring.
 4. **Data layer**: SQL schema first → migrate → sqlc → pure core rules + tests → mappers.
 5. **Integrate flow by flow**: one user flow at a time; never the whole product in one prompt.
 6. **QA**: verify every acceptance criterion ("verified, not read").
@@ -49,6 +49,29 @@ Read the manifesto → [MANIFESTO.md](MANIFESTO.md)
 8. **UX pass**: real-user review and fixes. Ship.
 
 Full details: [docs/BUILD_WORKFLOW.md](docs/BUILD_WORKFLOW.md).
+
+## Dynamic components with HTMX
+
+Server-rendered does not mean static. When a screen needs a dynamic component, use [htmx](https://htmx.org) (loaded from CDN, no build step):
+
+- Markup declares the behavior: `hx-get`, `hx-post`, `hx-put`, `hx-delete`, `hx-target`, `hx-swap`, `hx-trigger`, plus `hx-indicator` and `hx-confirm` for loading and confirmation states.
+- The Go handler receives the request and returns an HTML partial from `templates/partials/`. htmx swaps that fragment into the target element.
+- State stays on the server. No client-side store, no JSON API contract, no npm.
+- Good fits: live search, inline edit, modals, tabs, polling, dependent form fields, toast errors, and confirming destructive actions.
+- Partials are named for their swap target: `task-rows.html` returns `<tr>` rows, `error-toast.html` returns a `<div>`.
+- Use vanilla JS only for what HTML and htmx cannot express (clipboard, drag and drop, canvas, complex local-only widgets).
+- Plain links and forms must still work without JavaScript.
+- If the product genuinely requires a rich SPA, treat React as an explicit, case-by-case exception.
+
+```html
+<input type="search" name="q"
+       hx-get="/tasks/search"
+       hx-target="#task-list"
+       hx-swap="innerHTML"
+       hx-trigger="keyup changed delay:300ms"
+       hx-indicator="#search-spinner">
+<div id="task-list">{{template "task-rows.html" .Tasks}}</div>
+```
 
 ## The three layer laws
 

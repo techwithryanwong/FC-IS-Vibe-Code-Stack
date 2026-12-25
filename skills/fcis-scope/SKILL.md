@@ -40,7 +40,7 @@ Read the smallest set: the owning file + its colocated `_test.go`. Only expand w
 - `internal/core/` is pure (no I/O, no `time.Now()`, no `os`/`http`/`sql`/`template` imports). A business-rule bug lives here, not in a handler or template.
 - `internal/shell/http/handlers/` are thin adapters: parse → call core → call db → render. No business-rule `if`s.
 - `internal/shell/http/mapper/` is mechanical field copy only.
-- `templates/` are display-only (htmx attributes are fine; no business logic or calculations).
+- `templates/` are display-only (htmx attributes are fine; dynamic components are server-returned partials, not client-side components; no business logic or calculations).
 - `internal/db/` is sqlc-generated. Never edit it; change `sql/` and regenerate.
 
 ## 4. Minimal read recipes

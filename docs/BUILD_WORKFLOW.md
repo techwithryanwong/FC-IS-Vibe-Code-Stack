@@ -17,6 +17,19 @@ The reason is simple: AI is excellent at executing a bounded task and poor at ow
 - **Real data only.** If the database is unreachable, fail loudly. Fixtures are for tests, not production.
 - **The stack is fixed unless deliberately overridden:** Go (net/http + chi), Go `html/template`, htmx (CDN), Tailwind (CDN), vanilla JS when needed, MariaDB 10.6+ / MySQL, sqlc. No React by default, no ORM, no npm/build step.
 
+## Dynamic components with htmx
+
+Server-rendered pages are the default. When a screen needs a dynamic component, use htmx (CDN, no build step) instead of a client-side framework.
+
+- The template declares the interaction with `hx-get` / `hx-post` / `hx-put` / `hx-delete`, `hx-target`, `hx-swap`, `hx-trigger`, plus `hx-indicator` and `hx-confirm` for loading and confirmation states.
+- The Go handler receives the request and returns an HTML partial from `templates/partials/`. htmx swaps the returned HTML into the target element.
+- State stays on the server. No client-side store, no JSON API contract, no npm.
+- Good fits: live search, inline edit, modals, tabs, polling, dependent form fields, validation errors, and confirming destructive actions.
+- Partials are named for their swap target: `task-rows.html` renders `<tr>` rows, `error-toast.html` renders a `<div>`.
+- Use vanilla JS only for what HTML and htmx cannot express (clipboard, drag and drop, canvas, complex local-only widgets).
+- Plain links and forms must still work without JavaScript. htmx is progressive enhancement.
+- If the product genuinely requires a rich SPA, treat React as an explicit, case-by-case exception and get human approval first.
+
 ## Phase 1: Mock first
 
 **Goal:** get the product's interface and behavior fully right in the cheapest possible medium.
@@ -30,7 +43,7 @@ The reason is simple: AI is excellent at executing a bounded task and poor at ow
 
 **Rules:**
 
-- Tailwind via CDN. Vanilla JS, htmx via CDN where useful. No npm, no bundler, no framework.
+- Tailwind via CDN. Prototype dynamic interactions with minimal vanilla JS in the mock (there is no server yet). In Phase 3 those components become htmx partials. No npm, no bundler, no framework.
 - Every screen and flow from the idea exists and works with fixture data.
 - All visible text lives in `content.js`. All fixtures live in `data.js`.
 - No backend calls. No build step.
@@ -69,17 +82,18 @@ See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md)
 **Rules:**
 
 - `cmd/server/main.go` is the only entry point.
-- Port every mock screen into `templates/pages/` and layouts; extract `templates/partials/` for repeated fragments.
+- Port every mock screen into `templates/pages/` and layouts; extract `templates/partials/` for repeated fragments and htmx swap targets.
 - Router + template renderer + config only. No database. No business rules.
 - Handlers are thin: parse input → hand view data to template → render.
 - Templates are display-only. No calculations or business logic.
-- Preserve mock behavior with htmx and minimal vanilla JS.
+- Dynamic components use htmx: the handler returns an HTML partial from `templates/partials/`; markup uses `hx-get`, `hx-post`, `hx-target`, `hx-swap`, and `hx-trigger`. Use vanilla JS only for what htmx cannot express.
 - `internal/db/` stays an empty placeholder until Phase 4.
 
 **Exit gate:**
 
 - [ ] `go run ./cmd/server` starts the server.
 - [ ] Every mock screen renders from Go with no console errors.
+- [ ] Dynamic components swap HTML partials via htmx with no client-side state framework.
 - [ ] No business-rule `if` statements in handlers; no calculations in templates.
 
 ## Phase 4: Data layer
@@ -120,7 +134,7 @@ See the full directory structure in [FC-IS_Methodology.md](FC-IS_Methodology.md)
 2. mapper
 3. core rule/domain (pure + test)
 4. thin handler + route
-5. template/partial + htmx/vanilla JS
+5. template/partial + htmx attributes (minimal vanilla JS only when htmx cannot express it)
 6. verify: curl, browser, and/or test
 
 **Rules:**

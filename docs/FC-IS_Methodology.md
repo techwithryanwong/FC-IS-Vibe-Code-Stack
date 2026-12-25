@@ -235,6 +235,41 @@ type Renderer interface {
 <!-- The handler decides which partial to render, not the template. -->
 ```
 
+### 4.4 Dynamic Components with htmx
+
+Server-rendered pages are the default. When a screen needs dynamic behavior, use htmx (CDN, no build step) instead of adding a client-side framework. The pattern is always the same:
+
+1. The template declares the interaction with htmx attributes:
+   - `hx-get` / `hx-post` / `hx-put` / `hx-delete`: the request method and URL.
+   - `hx-target`: which element receives the response.
+   - `hx-swap`: how the response replaces the target (`innerHTML`, `outerHTML`, `afterbegin`, etc.).
+   - `hx-trigger`: when the request fires (click, change, `keyup changed delay:300ms`, `every 5s`).
+   - `hx-indicator`, `hx-confirm`, `hx-push-url`: loading states, confirmations, and browser history.
+2. The Imperative Shell handler parses the input, calls the core, runs the query, and renders an HTML partial from `templates/partials/`.
+3. htmx swaps the returned HTML partial into the target. State stays on the server.
+
+```html
+<!-- Live search: the server returns a partial with matching rows -->
+<input type="search" name="q"
+       hx-get="/tasks/search"
+       hx-target="#task-list"
+       hx-swap="innerHTML"
+       hx-trigger="keyup changed delay:300ms"
+       hx-indicator="#search-spinner">
+
+<div id="task-list">
+    {{template "task-rows.html" .Tasks}}
+</div>
+```
+
+**Rules:**
+
+- Partials are named for their swap target: `task-rows.html` returns `<tr>` rows, `error-toast.html` returns a `<div>`.
+- Handlers return a full page for navigation and a partial for htmx requests. No JSON API unless a non-HTML client needs it.
+- Templates stay display-only. View fields for partials are computed in the Shell, not in the template.
+- Use vanilla JS only for behavior htmx cannot express (clipboard, drag and drop, canvas, complex local widgets).
+- Plain links and forms must still work without JavaScript. htmx is progressive enhancement.
+
 ---
 
 ## 5. DATABASE & SQLC WORKFLOW

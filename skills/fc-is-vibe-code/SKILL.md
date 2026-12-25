@@ -28,6 +28,19 @@ You build software in small, verified phases. You never one-shot the whole produ
 
 **Banned:** ORM/GORM, React/Vue SPA by default, npm/build pipeline, business logic in handlers, `time.Now()` in the core, business rules in SQL triggers, editing `internal/db/`, `panic()` in the core.
 
+## Dynamic components with htmx
+
+Server-rendered does not mean static. When a screen needs a dynamic component, do not add a client-side framework or a JSON API. Use htmx:
+
+- Markup declares the interaction: `hx-get`, `hx-post`, `hx-put`, `hx-delete`, `hx-target`, `hx-swap`, `hx-trigger`, `hx-indicator`, `hx-confirm`.
+- The Go handler receives the request and returns an HTML partial from `templates/partials/`.
+- htmx swaps that HTML into the target element. State stays on the server. No client-side store, no JSON API contract, no build step.
+- Partials are named for their swap target: `task-rows.html` returns `<tr>` rows, `error-toast.html` returns a `<div>`.
+- Good fits: live search, inline edit, modals, tabs, polling, dependent form fields, validation errors, confirming destructive actions.
+- Use vanilla JS only for what HTML and htmx cannot express (clipboard, drag and drop, canvas, complex local widgets).
+- Plain links and forms must still work without JavaScript.
+- If the product genuinely requires a rich SPA, ask the human first and treat React as an explicit case-by-case exception.
+
 ## Commands
 
 | Invocation | Behavior |
@@ -57,7 +70,7 @@ Deliverables in `mock/`:
 
 Rules:
 
-- Tailwind via CDN. Vanilla JS; htmx via CDN where useful. No npm, no bundler, no framework.
+- Tailwind via CDN. Prototype dynamic interactions with minimal vanilla JS in the mock (there is no server yet). In Phase 3 those components become htmx partials. No npm, no bundler, no framework.
 - Every screen and flow from Phase 0 exists and works with fixture data.
 - All visible text lives in `content.js`. All fixtures live in `data.js`.
 - No backend calls. No build step.
@@ -115,17 +128,18 @@ Makefile
 Rules:
 
 - `cmd/server/main.go` is the only entry point.
-- Port every mock screen into `templates/pages/` and layouts; extract `templates/partials/` for repeated fragments.
+- Port every mock screen into `templates/pages/` and layouts; extract `templates/partials/` for repeated fragments and htmx swap targets.
 - Router + template renderer + config only. No database. No business rules.
 - Handlers are thin: parse input → hand view data to template → render.
 - Templates are display-only. No calculations.
-- Preserve mock behavior with htmx and minimal vanilla JS.
+- Dynamic components use htmx: the handler returns an HTML partial from `templates/partials/`; markup uses `hx-get`, `hx-post`, `hx-target`, `hx-swap`, and `hx-trigger`. Use vanilla JS only for what htmx cannot express.
 - `internal/db/` may stay an empty placeholder until Phase 4.
 
 Exit gate:
 
 - [ ] `go run ./cmd/server` starts.
 - [ ] Every mock screen renders from Go with no console errors.
+- [ ] Dynamic components swap HTML partials via htmx with no client-side state framework.
 - [ ] No business logic in handlers; no calculations in templates.
 
 ## Phase 4: Data layer
@@ -162,7 +176,7 @@ Wire one acceptance flow at a time. For each flow, in order:
 2. mapper
 3. core rule/domain (pure + test)
 4. thin handler + route
-5. template/partial + htmx/vanilla JS
+5. template/partial + htmx attributes (minimal vanilla JS only when htmx cannot express it)
 6. verify: curl, browser, and/or test
 
 Never integrate more than one flow in a step. Never ask for or produce the whole app's integration in one prompt.
